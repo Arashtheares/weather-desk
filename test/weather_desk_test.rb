@@ -4,8 +4,8 @@ require "minitest/mock"
 class WeatherDeskTest < ActionDispatch::IntegrationTest
   setup do
     Rails.cache.clear
-    @member = User.create!(email: "member@example.test", password: "test-password-only")
-    @admin = User.create!(email: "admin@example.test", password: "test-password-only", role: "admin")
+    @member = User.create!(email: "test-member@example.test", password: "test-password-only")
+    @admin = User.create!(email: "test-admin@example.test", password: "test-password-only", role: "admin")
     @location = @member.locations.create!(name: "Brisbane", query: "Brisbane")
   end
 
