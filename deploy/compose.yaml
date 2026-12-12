@@ -1,0 +1,42 @@
+services:
+  app:
+    build: ..
+    image: ${COMPOSE_PROJECT_NAME}-app:current
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://portfolio:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/portfolio
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_USER: portfolio
+      POSTGRES_DB: portfolio
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - db_data:/var/lib/postgresql/data
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_HOST: ${APP_HOST:?set APP_HOST}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:

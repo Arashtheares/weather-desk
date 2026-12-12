@@ -1,0 +1,43 @@
+name: CI and deploy
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: bin/rails db:prepare test
+        env:
+          RAILS_ENV: test
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload and release
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          TARGET: ${{ vars.DEPLOY_PATH }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST_KEY: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          install -m 600 /dev/null ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts
+          [[ "$HOST" =~ ^[a-zA-Z0-9_.-]+@[a-zA-Z0-9_.-]+$ && "$TARGET" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+          rsync -az --exclude='.git/' --exclude='.env' --exclude='storage/' ./ "$HOST:$TARGET/"
+          ssh "$HOST" "cd '$TARGET/deploy' && bash release.sh"

@@ -1,0 +1,25 @@
+<h1>Saved locations</h1>
+<p class="intro">Follow the weather in the places you care about.</p>
+<div class="grid">
+  <section class="card">
+    <h2>Your locations</h2>
+    <% if @locations.empty? %><p>Add a location to get started.</p><% end %>
+    <% @locations.each do |location| %>
+      <div class="row">
+        <%= link_to location.name, location_weather_path(location) %>
+        <%= button_to "Remove", location_path(location), method: :delete, class: "secondary" %>
+      </div>
+    <% end %>
+  </section>
+  <section class="card">
+    <h2>Add a location</h2>
+    <% @location.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+    <%= form_with model: @location, url: locations_path, class: "form" do |form| %>
+      <%= form.label :name, "Display name" %>
+      <%= form.text_field :name, required: true, maxlength: 80 %>
+      <%= form.label :query, "City or postcode" %>
+      <%= form.text_field :query, required: true, maxlength: 100, placeholder: "Brisbane" %>
+      <%= form.submit "Save location" %>
+    <% end %>
+  </section>
+</div>

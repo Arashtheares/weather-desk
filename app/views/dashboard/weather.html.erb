@@ -1,0 +1,15 @@
+<%= link_to "← Saved locations", root_path %>
+<h1><%= @location.name %></h1>
+<section class="card">
+  <% if @unavailable %>
+    <p role="status">Weather is temporarily unavailable for this location.</p>
+  <% else %>
+    <p class="number"><%= @weather.dig(:data, "temperature") %> °C</p>
+    <% if @weather.dig(:data, "source") == "demo" %>
+      <p>Sample weather data.</p>
+    <% else %>
+      <p>Observed at <%= @weather.dig(:data, "observed_at") %>.</p>
+    <% end %>
+    <% if @weather[:stale] %><p>Showing a previous observation while the provider is unavailable.</p><% end %>
+  <% end %>
+</section>

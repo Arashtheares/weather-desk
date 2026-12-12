@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather Desk</title>
+  <%= csrf_meta_tags %>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header><nav>
+    <%= link_to "Weather Desk", root_path, class: "brand" %>
+    <% if current_user %>
+      <% if current_user.admin? %><%= link_to "Audit activity", admin_path %><% end %>
+      <%= button_to "Sign out", logout_path, method: :delete, class: "secondary" %>
+    <% end %>
+  </nav></header>
+  <main>
+    <% if flash[:notice] %><p role="alert"><%= flash[:notice] %></p><% end %>
+    <%= yield %>
+  </main>
+</body>
+</html>

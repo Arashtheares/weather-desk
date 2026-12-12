@@ -1,0 +1,8 @@
+<h1>Audit activity</h1>
+<p class="intro">The most recent changes to saved locations.</p>
+<section class="card">
+  <% if @events.empty? %><p>No activity yet.</p><% end %>
+  <% @events.each do |event| %>
+    <p><strong><%= event.action %></strong> · Location <%= event.resource_id %> · <%= event.user.email %> · <%= event.created_at.utc.iso8601 %></p>
+  <% end %>
+</section>

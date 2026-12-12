@@ -1,0 +1,9 @@
+/storage/*
+!/storage/.keep
+/log/
+/tmp/
+/.bundle/
+/.env
+/.env.*
+!/.env.example
+/deploy/.env

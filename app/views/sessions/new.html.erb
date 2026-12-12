@@ -1,0 +1,9 @@
+<h1>Weather Desk</h1>
+<p class="intro">Sign in to view weather for your saved locations.</p>
+<%= form_with url: login_path, class: "card form" do |form| %>
+  <%= form.label :email, "Email address" %>
+  <%= form.email_field :email, required: true, autocomplete: "username" %>
+  <%= form.label :password %>
+  <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+  <%= form.submit "Sign in" %>
+<% end %>
